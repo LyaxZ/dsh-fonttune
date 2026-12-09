@@ -2,6 +2,11 @@
 
 All notable changes to **dsh-fonttune** are documented here. Chinese version: [CHANGELOG.md](CHANGELOG.md).
 
+## [0.7.15] - 2026-12-09
+
+### Changed
+- **DSH 0.2.3-alpha.3 and 0.2.3-alpha.4 are supported**: the settings card, its writes, the line-height axis and the floating panel were verified on both, and the compatibility table lists them.
+
 ## [0.7.14] - 2026-11-22
 
 ### Changed
