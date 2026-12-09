@@ -291,7 +291,14 @@ const main = async () => {
 
   // --- the conversation section: size, line height, weight ---
   console.log("\nsection:", await expandSection("/对话|Conversation/"));
-  const dialogSliders = await sliderCount();
+  // A freshly booted host can paint the section before its rows exist, which made the
+  // first run after a version bump report "saw 0" and pass on a rerun. Wait for the
+  // rows instead of sampling them once.
+  let dialogSliders = await sliderCount();
+  for (let attempt = 0; attempt < 20 && dialogSliders !== 7; attempt += 1) {
+    await sleep(150);
+    dialogSliders = await sliderCount();
+  }
   // Size, line height and weight, plus the four typographic axes the card gained
   // later (letter/word/paragraph spacing and first-line indent).
   check("the conversation section shows seven sliders", dialogSliders === 7, `saw ${dialogSliders}`);
