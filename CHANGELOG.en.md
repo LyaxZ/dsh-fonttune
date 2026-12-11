@@ -2,6 +2,12 @@
 
 All notable changes to **dsh-fonttune** are documented here. Chinese version: [CHANGELOG.md](CHANGELOG.md).
 
+## [0.7.16] - 2026-12-11
+
+### Changed
+- **The supported range now reaches up to DSH 0.4.0**: releases and prereleases on the 0.3 line can be installed, so a minor update such as 0.3.1 is no longer turned away.
+- **DSH 0.3.0-alpha.1 is supported**: the font, size, line-height, weight and code controls and the floating panel were verified on it.
+
 ## [0.7.15] - 2026-12-09
 
 ### Changed
