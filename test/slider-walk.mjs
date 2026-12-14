@@ -620,7 +620,17 @@ const main = async () => {
     await sleep(320);
     await release();
     await waitForChange("weightDialog", before);
-    seenValues.set(count, field(await readUser(), "weightDialog"));
+    // A write is not the end of the story: the host rewrites the whole document, and a
+    // read that lands between two rewrites can catch the field absent. Take the value
+    // only once two reads 250 ms apart agree.
+    let settled = field(await readUser(), "weightDialog");
+    for (let reads = 0; reads < 12; reads += 1) {
+      await sleep(250);
+      const again = field(await readUser(), "weightDialog");
+      if (again === settled && again !== undefined) break;
+      settled = again;
+    }
+    seenValues.set(count, settled);
   }
   const walked = [...seenValues.entries()].map(([count, stored]) => ({ count: count, stored: stored }));
   console.log("positions walked:", JSON.stringify(walked));
