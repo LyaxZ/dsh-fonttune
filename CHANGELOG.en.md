@@ -2,6 +2,11 @@
 
 All notable changes to **dsh-fonttune** are documented here. Chinese version: [CHANGELOG.md](CHANGELOG.md).
 
+## [0.7.19] - 2026-12-15
+
+### Fixed
+- **The declared range did not accept DSH 0.3 prereleases under a strict version check**: installers using strict semver treated 0.3 prereleases as incompatible; the range now names the 0.3 prerelease line, so those tools install it as well.
+
 ## [0.7.18] - 2026-12-14
 
 ### Changed
