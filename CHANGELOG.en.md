@@ -2,6 +2,14 @@
 
 All notable changes to **dsh-fonttune** are documented here. Chinese version: [CHANGELOG.md](CHANGELOG.md).
 
+## [0.7.22] - 2026-12-24
+
+### Added
+- **An "Indent lists" switch**: the conversation section gains a switch that moves lists along with the first-line indent, with bullets and numbers travelling together with their text; off by default, and it does nothing while the first-line indent is 0.
+
+### Fixed
+- **Indent, letter spacing, word spacing, paragraph spacing and strict line breaking had no effect in some DSH 0.3 environments**: the settings were kept but never reached the conversation text; they now apply there too, without touching the composer or the reader's own bubbles.
+
 ## [0.7.21] - 2026-12-23
 
 ### Changed
