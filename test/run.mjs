@@ -73,7 +73,15 @@ function ladder(base) {
  * @returns {string} the rule the stylesheet must contain.
  */
 function ladderRule(group, base) {
-  return `[class*="_markdown_" i] :is(${group}){font-weight:${ladder(base)} !important}`;
+  // The conversation scope is a list: the old host's `_markdown_` class segment
+  // and, for hosts that ship neither that nor `[data-dss-prose]`, the markdown
+  // container inside a turn wrapper (issue #10). One rule per group carries
+  // both, so text and headings in a 0.3.x turn take the same ladder.
+  return (
+    `[class*="_markdown_" i] :is(${group}), ` +
+    `[data-conversation-content] [data-chat-turn] [class*="_markdown" i] :is(${group})` +
+    `{font-weight:${ladder(base)} !important}`
+  );
 }
 
 /* ------------------------------------------------------------------ *
@@ -4267,8 +4275,14 @@ section("conversation text shaping (FT-090)");
 
 await test("each shaping axis writes its own rule on the conversation scope", () => {
   const scope = '[class*="_markdown_" i]';
+  // Both host generations ride the rule: the old class segment and the markdown
+  // container inside a turn wrapper, which 0.2.2+ exposes instead (measured on
+  // 0.3.0-rc.5: the wrapper is `<hash>_markdown`, which `[class*="_markdown_" i]`
+  // cannot see, and `[data-dss-prose]` is only there when another plugin adds it).
+  const withTurn =
+    `${scope}, ` + '[data-conversation-content] [data-chat-turn] [class*="_markdown" i]';
   const letter = shared.buildFontCss({ letterSpacingDialog: 0.3 });
-  assert.ok(letter.includes(scope + "{letter-spacing:0.3px !important}"), "tracking rides the scope");
+  assert.ok(letter.includes(withTurn + "{letter-spacing:0.3px !important}"), "tracking rides the scope");
   const tightened = shared.buildFontCss({ letterSpacingDialog: -0.15 });
   assert.ok(tightened.includes("letter-spacing:-0.15px !important"), "negative tracking is written as it stands");
   const word = shared.buildFontCss({ wordSpacingDialog: 1.2 });
@@ -4277,6 +4291,73 @@ await test("each shaping axis writes its own rule on the conversation scope", ()
   assert.ok(indent.includes("text-indent:2em !important"), "the indent is an em value");
   const strict = shared.buildFontCss({ lineBreakStrict: true });
   assert.ok(strict.includes("line-break:strict !important"), "strict breaking is a switch, off writes nothing");
+});
+
+await test("the per-turn axes reach a host that ships no markdown class segment", () => {
+  // Issue #10: DSH 0.3.0-rc.5 renders prose in `<hash>_markdown` inside a
+  // `[data-chat-turn]` wrapper, ships no `[data-dss-prose]` container of its own
+  // and matches none of the old `_markdown_` class segment. Measured on 0.3.0-rc.5:
+  // indent, tracking, word gap, paragraph gap, strict line-break and the weight
+  // ladder all matched zero elements there.
+  const turn = '[data-conversation-content] [data-chat-turn] [class*="_markdown" i]';
+  const indent = shared.buildFontCss({ indentDialog: 2 });
+  assert.ok(indent.includes(turn + "{p{text-indent:2em !important}}"), "the indent reaches a turn's paragraph");
+  assert.ok(indent.includes(turn + "{p *{text-indent:0 !important}}"), "and its inline chips stay flush");
+  const letter = shared.buildFontCss({ letterSpacingDialog: 0.3 });
+  assert.ok(letter.includes(turn + "{letter-spacing:0.3px !important}"), "tracking reaches the turn");
+  const word = shared.buildFontCss({ wordSpacingDialog: 1.2 });
+  assert.ok(word.includes(turn + "{word-spacing:1.2px !important}"), "the word gap reaches the turn");
+  const gap = shared.buildFontCss({ paragraphSpacingDialog: 6 });
+  assert.ok(gap.includes(turn + "{p{margin-bottom:calc(16px + 6px) !important}}"), "the paragraph gap reaches the turn");
+  const strict = shared.buildFontCss({ lineBreakStrict: true });
+  assert.ok(strict.includes(turn + "{line-break:strict !important}"), "strict breaking reaches the turn");
+  const weight = shared.buildFontCss({ weightDialog: 100 });
+  assert.ok(
+    weight.includes(turn + " :is(h1,h2,h3){font-weight:" + ladder(700) + " !important}"),
+    "the weight ladder reaches the turn"
+  );
+  // The composer seat sits outside every turn, and the reader's own bubble
+  // carries no markdown class — so the scope must not name the turn wrapper itself.
+  assert.equal(indent.includes("[data-chat-turn]{"), false, "the turn wrapper itself is not the scope");
+});
+
+await test("the new turn scope is kept apart from the interface weight", () => {
+  const turn = '[data-conversation-content] [data-chat-turn] [class*="_markdown" i]';
+  const guard = shared.WEIGHT_MARKDOWN_GUARD;
+  assert.ok(guard.includes(turn), "the interface weight guard knows the turn scope");
+  assert.ok(guard.includes(turn + " *"), "and everything inside it");
+  const interfaceOnly = shared.buildFontCss({ weight: 100, uiFollowsDialog: false });
+  assert.ok(interfaceOnly.includes(guard), "the interface weight rule carries the guard");
+  assert.equal(guard.startsWith(":not(:where("), true, "the guard still adds no specificity");
+});
+
+await test("lists move with the first-line indent when the switch is on", () => {
+  // 「列表缩进」: off by default, so a fresh install keeps DSH's flush lists.
+  assert.equal(shared.normalizeConfig({}).indentListDialog, false, "off by default");
+  assert.equal(shared.normalizeConfig({ indentListDialog: true }).indentListDialog, true, "on is kept");
+  assert.ok(shared.VALUE_FIELDS.includes("indentListDialog"), "a preset snapshots the switch");
+  const turn = '[data-conversation-content] [data-chat-turn] [class*="_markdown" i]';
+  const on = shared.buildFontCss({ indentDialog: 2, indentListDialog: true });
+  assert.ok(
+    on.includes("ul,ol{margin-inline-start:2em !important;list-style-position:inside !important}"),
+    "lists shift by the indent amount and markers ride inside the text line"
+  );
+  assert.ok(
+    on.includes(
+      turn + "{ul,ol{margin-inline-start:2em !important;list-style-position:inside !important}}"
+    ),
+    "the rule reaches a host with no markdown class segment"
+  );
+  // Still only paragraphs take the first-line indent itself.
+  assert.ok(on.includes("p{text-indent:2em !important}"), "paragraph indent is unchanged");
+  assert.equal(on.includes("li{text-indent"), false, "list items take no text-indent: the marker would stay behind");
+  const off = shared.buildFontCss({ indentDialog: 2, indentListDialog: false });
+  assert.equal(off.includes("margin-inline-start"), false, "off keeps lists exactly as they were");
+  assert.equal(off.includes("list-style-position"), false, "off writes nothing about list markers");
+  const noIndent = shared.buildFontCss({ indentDialog: 0, indentListDialog: true });
+  assert.equal(noIndent.includes("margin-inline-start"), false, "with no indent there is no amount to follow");
+  // An empty document and a list-only document are the same thing: nothing renders.
+  assert.equal(shared.buildFontCss({ indentListDialog: true }), "", "the switch alone renders nothing");
 });
 
 await test("the first-line indent reaches prose paragraphs only", () => {

@@ -55,6 +55,7 @@ var LETTER_SPACING_DIALOG_FIELD = shared.LETTER_SPACING_DIALOG_FIELD;
 var WORD_SPACING_DIALOG_FIELD = shared.WORD_SPACING_DIALOG_FIELD;
 var PARAGRAPH_SPACING_DIALOG_FIELD = shared.PARAGRAPH_SPACING_DIALOG_FIELD;
 var INDENT_DIALOG_FIELD = shared.INDENT_DIALOG_FIELD;
+var INDENT_LIST_FIELD = shared.INDENT_LIST_FIELD;
 var LINE_BREAK_STRICT_FIELD = shared.LINE_BREAK_STRICT_FIELD;
 var LETTER_SPACING_MIN = shared.LETTER_SPACING_MIN;
 var LETTER_SPACING_MAX = shared.LETTER_SPACING_MAX;
@@ -361,7 +362,10 @@ var DICTS = {
       "Adds {offset} to the space between conversation paragraphs; 0 keeps DSH's own paragraph spacing. Headings keep their own spacing either way.",
     "shape.indentLabel": "First-line indent",
     "shape.indentHint":
-      "Indents the first line of each conversation paragraph by {offset}; 0 leaves paragraphs flush left. Paragraphs only — headings, lists and code keep their own alignment.",
+      "Indents the first line of each conversation paragraph by {offset}; 0 leaves paragraphs flush left. Headings and code keep their own alignment; turn on “Indent lists” to move lists along too.",
+    "shape.indentListLabel": "Indent lists",
+    "shape.indentListHint":
+      "Moves lists right by the same amount as the first-line indent, with bullets and numbers travelling together with their text. Needs a non-zero first-line indent.",
     "shape.breakLabel": "Strict line breaking",
     "shape.breakHint":
       "Keeps Chinese punctuation and small kana from starting a line when the text wraps.",
@@ -591,7 +595,10 @@ var DICTS = {
       "给对话段落之间的间隔加 {offset}；0 表示保持 DSH 原样。标题自身的间距不受影响。",
     "shape.indentLabel": "首行缩进",
     "shape.indentHint":
-      "把对话每段的第一行缩进 {offset}；0 表示与 DSH 一样顶格。只缩段落——标题、列表与代码保持原样对齐。",
+      "把对话每段的第一行缩进 {offset}；0 表示与 DSH 一样顶格。标题与代码保持原样对齐；想让列表一起缩进请开启「列表缩进」。",
+    "shape.indentListLabel": "列表缩进",
+    "shape.indentListHint":
+      "列表随首行缩进一起往右挪，圆点与编号跟着文字一起移动。需要先把首行缩进调到大于 0。",
     "shape.breakLabel": "严格避头尾",
     "shape.breakHint": "换行时不让中文标点、小假名等出现在行首。",
     "shape.off": "关闭",
@@ -5754,6 +5761,11 @@ function FontCard(props) {
           step: INDENT_STEP,
           unit: "em",
           decimals: 2,
+        }),
+        switchField({
+          field: INDENT_LIST_FIELD,
+          labelKey: "shape.indentListLabel",
+          hintKey: "shape.indentListHint",
         }),
         h(
           "div",
