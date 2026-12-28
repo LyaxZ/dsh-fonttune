@@ -2,6 +2,12 @@
 
 All notable changes to **dsh-fonttune** are documented here. Chinese version: [CHANGELOG.md](CHANGELOG.md).
 
+## [0.7.23] - 2026-12-28
+
+### Changed
+- **The supported range is now DSH 0.3.0-alpha.1 through 0.4.x**: hosts on the 0.2 line are no longer supported; prereleases and releases on the 0.4 line can be installed, so a minor update such as 0.4.1 is no longer turned away.
+- **DSH 0.4.0-alpha.1, alpha.2, alpha.3 and 0.4.0-rc.1 are supported**: the settings card, its writes and the floating panel were verified on each, and the compatibility table lists them.
+
 ## [0.7.22] - 2026-12-24
 
 ### Added
