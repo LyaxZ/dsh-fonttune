@@ -2,6 +2,12 @@
 
 All notable changes to **dsh-fonttune** are documented here. Chinese version: [CHANGELOG.md](CHANGELOG.md).
 
+## [0.7.24] - 2026-12-30
+
+### Changed
+- **DSH 0.4.0-rc.2 and 0.4.1-alpha.1 are supported**: the settings card, its writes and the floating panel were verified on both, and the compatibility table lists them.
+- **The declared range names the 0.4.1 prerelease line**: installers that check strict semver accept those versions too, and minor updates before 0.5.0 keep flowing.
+
 ## [0.7.23] - 2026-12-28
 
 ### Changed
